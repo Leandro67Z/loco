@@ -1,0 +1,832 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Controle Financeiro Pessoal</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdn.jsdelivr.net/npm/font-awesome@4.7.0/css/font-awesome.min.css" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        primary: '#165DFF',
+                        success: '#36B37E',
+                        danger: '#FF5630',
+                        warning: '#FFAB00',
+                        neutral: '#F4F5F7',
+                    },
+                    fontFamily: {
+                        sans: ['Inter', 'system-ui', 'sans-serif'],
+                    },
+                }
+            }
+        }
+    </script>
+    <style type="text/tailwindcss">
+        @layer utilities {
+            .content-auto { content-visibility: auto; }
+            .scrollbar-hide { -ms-overflow-style: none; scrollbar-width: none; }
+            .scrollbar-hide::-webkit-scrollbar { display: none; }
+        }
+    </style>
+</head>
+<body class="bg-gray-50 font-sans text-gray-800">
+    <!-- Cabeçalho -->
+    <header class="bg-primary text-white py-4 px-5 shadow-lg">
+        <h1 class="text-xl font-bold flex items-center gap-2">
+            <i class="fa fa-wallet"></i> Controle Financeiro
+        </h1>
+        <p class="text-sm opacity-90">Organize seu dinheiro, realize seus sonhos</p>
+    </header>
+
+    <!-- Navegação -->
+    <nav class="sticky top-0 bg-white shadow-md z-10 px-2 py-3 mb-4 overflow-x-auto scrollbar-hide">
+        <div class="flex gap-3">
+            <button onclick="abaAtiva('dashboard')" id="btn-dashboard" class="aba-btn bg-primary/10 text-primary font-medium px-4 py-2 rounded-full text-sm whitespace-nowrap">
+                <i class="fa fa-home mr-1"></i> Início
+            </button>
+            <button onclick="abaAtiva('entradas')" id="btn-entradas" class="aba-btn bg-gray-100 text-gray-600 px-4 py-2 rounded-full text-sm whitespace-nowrap">
+                <i class="fa fa-arrow-circle-down mr-1"></i> Entradas
+            </button>
+            <button onclick="abaAtiva('contas')" id="btn-contas" class="aba-btn bg-gray-100 text-gray-600 px-4 py-2 rounded-full text-sm whitespace-nowrap">
+                <i class="fa fa-file-text mr-1"></i> Contas Fixas
+            </button>
+            <button onclick="abaAtiva('cartoes')" id="btn-cartoes" class="aba-btn bg-gray-100 text-gray-600 px-4 py-2 rounded-full text-sm whitespace-nowrap">
+                <i class="fa fa-credit-card mr-1"></i> Cartões
+            </button>
+            <button onclick="abaAtiva('calendario')" id="btn-calendario" class="aba-btn bg-gray-100 text-gray-600 px-4 py-2 rounded-full text-sm whitespace-nowrap">
+                <i class="fa fa-calendar mr-1"></i> Calendário
+            </button>
+            <button onclick="abaAtiva('metas')" id="btn-metas" class="aba-btn bg-gray-100 text-gray-600 px-4 py-2 rounded-full text-sm whitespace-nowrap">
+                <i class="fa fa-bullseye mr-1"></i> Metas
+            </button>
+            <button onclick="abaAtiva('relatorios')" id="btn-relatorios" class="aba-btn bg-gray-100 text-gray-600 px-4 py-2 rounded-full text-sm whitespace-nowrap">
+                <i class="fa fa-bar-chart mr-1"></i> Relatórios
+            </button>
+        </div>
+    </nav>
+
+    <main class="px-4 pb-20 max-w-4xl mx-auto">
+        <!-- ========================================== -->
+        <!-- DASHBOARD -->
+        <!-- ========================================== -->
+        <section id="aba-dashboard" class="aba">
+            <div id="alertas" class="mb-5 space-y-2"></div>
+
+            <div class="bg-white rounded-xl shadow-sm p-4 mb-4">
+                <h2 class="text-lg font-semibold mb-3 text-gray-700">Resumo Geral</h2>
+                <div class="grid grid-cols-2 gap-3">
+                    <div class="bg-success/10 rounded-lg p-3">
+                        <p class="text-sm text-gray-600 mb-1">Saldo Atual</p>
+                        <p id="saldoAtual" class="text-xl font-bold text-success">R$ 0,00</p>
+                    </div>
+                    <div class="bg-primary/10 rounded-lg p-3">
+                        <p class="text-sm text-gray-600 mb-1">Entradas do Mês</p>
+                        <p id="totalEntradas" class="text-xl font-bold text-primary">R$ 0,00</p>
+                    </div>
+                    <div class="bg-danger/10 rounded-lg p-3">
+                        <p class="text-sm text-gray-600 mb-1">Saídas do Mês</p>
+                        <p id="totalSaidas" class="text-xl font-bold text-danger">R$ 0,00</p>
+                    </div>
+                    <div class="bg-warning/10 rounded-lg p-3">
+                        <p class="text-sm text-gray-600 mb-1">Sobrou no Mês</p>
+                        <p id="valorSobrou" class="text-xl font-bold text-warning">R$ 0,00</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="bg-white rounded-xl shadow-sm p-4 mb-4">
+                <h2 class="text-lg font-semibold mb-3 text-gray-700">Metas Rápidas</h2>
+                
+                <div class="mb-4">
+                    <div class="flex justify-between mb-1">
+                        <span class="text-sm">Economia Mensal (R$ 1.000,00)</span>
+                        <span class="text-sm font-medium" id="metaEconomiaTexto">0%</span>
+                    </div>
+                    <div class="w-full bg-gray-200 rounded-full h-2">
+                        <div id="barraEconomia" class="bg-success h-2 rounded-full" style="width: 0%"></div>
+                    </div>
+                </div>
+                
+                <div class="mb-4">
+                    <div class="flex justify-between mb-1">
+                        <span class="text-sm">Comprar Casa (R$ 35.000,00)</span>
+                        <span class="text-sm font-medium" id="metaCasaTexto">0%</span>
+                    </div>
+                    <div class="w-full bg-gray-200 rounded-full h-2">
+                        <div id="barraCasa" class="bg-primary h-2 rounded-full" style="width: 0%"></div>
+                    </div>
+                </div>
+                
+                <div>
+                    <div class="flex justify-between mb-1">
+                        <span class="text-sm">Reserva de Emergência (Meta: 3x salário)</span>
+                        <span class="text-sm font-medium" id="metaReservaTexto">0%</span>
+                    </div>
+                    <div class="w-full bg-gray-200 rounded-full h-2">
+                        <div id="barraReserva" class="bg-warning h-2 rounded-full" style="width: 0%"></div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="bg-white rounded-xl shadow-sm p-4">
+                <h2 class="text-lg font-semibold mb-2 text-gray-700">Reserva Financeira</h2>
+                <p class="text-2xl font-bold text-gray-800 mb-1" id="valorReserva">R$ 0,00</p>
+                <p class="text-sm text-success flex items-center gap-1">
+                    <i class="fa fa-arrow-up"></i>
+                    <span id="evolucaoReserva">+ R$ 0,00 esse mês</span>
+                </p>
+                <button onclick="adicionarNaReserva()" class="mt-3 w-full bg-success text-white py-2 rounded-lg text-sm hover:bg-success/90 transition">
+                    ✅ Adicionar valor que sobrou na Reserva
+                </button>
+            </div>
+        </section>
+
+        <!-- ========================================== -->
+        <!-- ENTRADAS -->
+        <!-- ========================================== -->
+        <section id="aba-entradas" class="aba hidden">
+            <div class="bg-white rounded-xl shadow-sm p-4 mb-4">
+                <h2 class="text-lg font-semibold mb-4 text-gray-700">Controle de Entradas</h2>
+                
+                <div class="space-y-4">
+                    <div class="entrada-item">
+                        <label class="block text-sm font-medium text-gray-600 mb-1">💼 Salário</label>
+                        <div class="flex gap-2">
+                            <input type="number" id="salario" step="0.01" oninput="calcularTudo()" class="flex-1 border border-gray-300 rounded-lg px-3 py-2 focus:outline-none focus:ring-1 focus:ring-primary" placeholder="Digite o valor">
+                            <select id="statusSalario" onchange="calcularTudo()" class="border border-gray-300 rounded-lg px-2 py-2 focus:outline-none">
+                                <option value="pendente">Pendente</option>
+                                <option value="recebido">Recebido</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="entrada-item">
+                        <label class="block text-sm font-medium text-gray-600 mb-1">📥 Adiantamento Salarial</label>
+                        <div class="flex gap-2">
+                            <input type="number" id="adiantamento" step="0.01" oninput="calcularTudo()" class="flex-1 border border-gray-300 rounded-lg px-3 py-2 focus:outline-none focus:ring-1 focus:ring-primary" placeholder="Digite o valor">
+                            <select id="statusAdiantamento" onchange="calcularTudo()" class="border border-gray-300 rounded-lg px-2 py-2 focus:outline-none">
+                                <option value="pendente">Pendente</option>
+                                <option value="recebido">Recebido</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="entrada-item">
+                        <label class="block text-sm font-medium text-gray-600 mb-1">🛒 Cesta Básica</label>
+                        <div class="flex gap-2">
+                            <input type="number" id="cesta" step="0.01" oninput="calcularTudo()" class="flex-1 border border-gray-300 rounded-lg px-3 py-2 focus:outline-none focus:ring-1 focus:ring-primary" placeholder="Digite o valor">
+                            <select id="statusCesta" onchange="calcularTudo()" class="border border-gray-300 rounded-lg px-2 py-2 focus:outline-none">
+                                <option value="pendente">Pendente</option>
+                                <option value="recebido">Recebido</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="entrada-item">
+                        <label class="block text-sm font-medium text-gray-600 mb-1">🚌 Ajuda Transporte</label>
+                        <div class="flex gap-2">
+                            <input type="number" id="transporte" step="0.01" oninput="calcularTudo()" class="flex-1 border border-gray-300 rounded-lg px-3 py-2 focus:outline-none focus:ring-1 focus:ring-primary" placeholder="Digite o valor">
+                            <select id="statusTransporte" onchange="calcularTudo()" class="border border-gray-300 rounded-lg px-2 py-2 focus:outline-none">
+                                <option value="pendente">Pendente</option>
+                                <option value="recebido">Recebido</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="entrada-item">
+                        <label class="block text-sm font-medium text-gray-600 mb-1">💵 Renda Extra</label>
+                        <div class="flex gap-2">
+                            <input type="number" id="rendaExtra" step="0.01" oninput="calcularTudo()" class="flex-1 border border-gray-300 rounded-lg px-3 py-2 focus:outline-none focus:ring-1 focus:ring-primary" placeholder="Digite o valor">
+                            <select id="statusRendaExtra" onchange="calcularTudo()" class="border border-gray-300 rounded-lg px-2 py-2 focus:outline-none">
+                                <option value="pendente">Pendente</option>
+                                <option value="recebido">Recebido</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="entrada-item">
+                        <label class="block text-sm font-medium text-gray-600 mb-1">🌙 Adicionais Noturnos</label>
+                        <div class="flex gap-2">
+                            <input type="number" id="adicionaisNoturnos" step="0.01" oninput="calcularTudo()" class="flex-1 border border-gray-300 rounded-lg px-3 py-2 focus:outline-none focus:ring-1 focus:ring-primary" placeholder="Digite o valor">
+                            <select id="statusAdicionais" onchange="calcularTudo()" class="border border-gray-300 rounded-lg px-2 py-2 focus:outline-none">
+                                <option value="pendente">Pendente</option>
+                                <option value="recebido">Recebido</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="entrada-item">
+                        <label class="block text-sm font-medium text-gray-600 mb-1">🎁 Outros Ganhos</label>
+                        <div class="flex gap-2">
+                            <input type="number" id="outrosGanhos" step="0.01" oninput="calcularTudo()" class="flex-1 border border-gray-300 rounded-lg px-3 py-2 focus:outline-none focus:ring-1 focus:ring-primary" placeholder="Digite o valor">
+                            <select id="statusOutros" onchange="calcularTudo()" class="border border-gray-300 rounded-lg px-2 py-2 focus:outline-none">
+                                <option value="pendente">Pendente</option>
+                                <option value="recebido">Recebido</option>
+                            </select>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="mt-5 p-3 bg-primary/10 rounded-lg">
+                    <p class="font-medium">Total recebido: <span id="totalRecebido" class="text-primary font-bold">R$ 0,00</span></p>
+                </div>
+            </div>
+        </section>
+
+        <!-- ========================================== -->
+        <!-- CONTAS FIXAS -->
+        <!-- ========================================== -->
+        <section id="aba-contas" class="aba hidden">
+            <div class="bg-white rounded-xl shadow-sm p-4 mb-4">
+                <h2 class="text-lg font-semibold mb-4 text-gray-700">Contas Fixas</h2>
+                
+                <div class="space-y-4">
+                    <div class="conta-item">
+                        <label class="block text-sm font-medium text-gray-600 mb-1">🎓 Faculdade</label>
+                        <div class="grid grid-cols-3 gap-2">
+                            <input type="number" id="valorFaculdade" step="0.01" oninput="calcularTudo()" class="border border-gray-300 rounded-lg px-3 py-2 focus:outline-none focus:ring-1 focus:ring-primary" placeholder="Valor R$">
+                            <input type="date" id="vencFaculdade" oninput="calcularTudo()" class="border border-gray-300 rounded-lg px-2 py-2 focus:outline-none">
+                            <select id="statusFaculdade" onchange="calcularTudo()" class="border border-gray-300 rounded-lg px-2 py-2 focus:outline-none">
+                                <option value="pendente">Pendente</option>
+                                <option value="pago">Pago</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="conta-item">
+                        <label class="block text-sm font-medium text-gray-600 mb-1">🏠 Aluguel</label>
+                        <div class="grid grid-cols-3 gap-2">
+                            <input type="number" id="valorAluguel" step="0.01" oninput="calcularTudo()" class="border border-gray-300 rounded-lg px-3 py-2 focus:outline-none focus:ring-1 focus:ring-primary" placeholder="Valor R$">
+                            <input type="date" id="vencAluguel" oninput="calcularTudo()" class="border border-gray-300 rounded-lg px-2 py-2 focus:outline-none">
+                            <select id="statusAluguel" onchange="calcularTudo()" class="border border-gray-300 rounded-lg px-2 py-2 focus:outline-none">
+                                <option value="pendente">Pendente</option>
+                                <option value="pago">Pago</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="conta-item">
+                        <label class="block text-sm font-medium text-gray-600 mb-1">⚡ Energia</label>
+                        <div class="grid grid-cols-3 gap-2">
+                            <input type="number" id="valorEnergia" step="0.01" oninput="calcularTudo()" class="border border-gray-300 rounded-lg px-3 py-2 focus:outline-none focus:ring-1 focus:ring-primary" placeholder="Valor R$">
+                            <input type="date" id="vencEnergia" oninput="calcularTudo()" class="border border-gray-300 rounded-lg px-2 py-2 focus:outline-none">
+                            <select id="statusEnergia" onchange="calcularTudo()" class="border border-gray-300 rounded-lg px-2 py-2 focus:outline-none">
+                                <option value="pendente">Pendente</option>
+                                <option value="pago">Pago</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="conta-item">
+                        <label class="block text-sm font-medium text-gray-600 mb-1">📶 Internet</label>
+                        <div class="grid grid-cols-3 gap-2">
+                            <input type="number" id="valorInternet" step="0.01" oninput="calcularTudo()" class="border border-gray-300 rounded-lg px-3 py-2 focus:outline-none focus:ring-1 focus:ring-primary" placeholder="Valor R$">
+                            <input type="date" id="vencInternet" oninput="calcularTudo()" class="border border-gray-300 rounded-lg px-2 py-2 focus:outline-none">
+                            <select id="statusInternet" onchange="calcularTudo()" class="border border-gray-300 rounded-lg px-2 py-2 focus:outline-none">
+                                <option value="pendente">Pendente</option>
+                                <option value="pago">Pago</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="conta-item">
+                        <label class="block text-sm font-medium text-gray-600 mb-1">📱 Telefone</label>
+                        <div class="grid grid-cols-3 gap-2">
+                            <input type="number" id="valorTelefone" step="0.01" oninput="calcularTudo()" class="border border-gray-300 rounded-lg px-3 py-2 focus:outline-none focus:ring-1 focus:ring-primary" placeholder="Valor R$">
+                            <input type="date" id="vencTelefone" oninput="calcularTudo()" class="border border-gray-300 rounded-lg px-2 py-2 focus:outline-none">
+                            <select id="statusTelefone" onchange="calcularTudo()" class="border border-gray-300 rounded-lg px-2 py-2 focus:outline-none">
+                                <option value="pendente">Pendente</option>
+                                <option value="pago">Pago</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="conta-item">
+                        <label class="block text-sm font-medium text-gray-600 mb-1">💧 Água</label>
+                        <div class="grid grid-cols-3 gap-2">
+                            <input type="number" id="valorAgua" step="0.01" oninput="calcularTudo()" class="border border-gray-300 rounded-lg px-3 py-2 focus:outline-none focus:ring-1 focus:ring-primary" placeholder="Valor R$">
+                            <input type="date" id="vencAgua" oninput="calcularTudo()" class="border border-gray-300 rounded-lg px-2 py-2 focus:outline-none">
+                            <select id="statusAgua" onchange="calcularTudo()" class="border border-gray-300 rounded-lg px-2 py-2 focus:outline-none">
+                                <option value="pendente">Pendente</option>
+                                <option value="pago">Pago</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="border-t pt-4 mt-4">
+                        <h3 class="font-medium text-gray-700 mb-3">Adicionar Outra Conta</h3>
+                        <div class="grid grid-cols-4 gap-2 mb-3">
+                            <input type="text" id="novaContaNome" class="border border-gray-300 rounded-lg px-3 py-2 focus:outline-none focus:ring-1 focus:ring-primary" placeholder="Nome da conta">
+                            <input type="number" id="novaContaValor" step="0.01" class="border border-gray-300 rounded-lg px-3 py-2 focus:outline-none focus:ring-1 focus:ring-primary" placeholder="Valor R$">
+                            <input type="date" id="novaContaVenc" class="border border-gray-300 rounded-lg px-2 py-2 focus:outline-none">
+                            <button onclick="salvarNovaConta()" class="bg-primary text-white rounded-lg px-3 py-2 hover:bg-primary/90 transition">
+                                Salvar
+                            </button>
+                        </div>
+                        <div id="listaContasAdicionadas" class="space-y-2 mt-2"></div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ========================================== -->
+        <!-- CARTÕES -->
+        <!-- ========================================== -->
+        <section id="aba-cartoes" class="aba hidden">
+            <div class="bg-white rounded-xl shadow-sm p-4 mb-4">
+                <h2 class="text-lg font-semibold mb-4 text-gray-700">Cartões de Crédito</h2>
+                
+                <div class="mb-4 p-3 bg-primary/5 rounded-lg border border-primary/10">
+                    <h3 class="font-medium mb-2">Adicionar Novo Cartão</h3>
+                    <div class="grid grid-cols-4 gap-2">
+                        <input type="text" id="novoCartaoNome" class="border border-gray-300 rounded-lg px-3 py-2 focus:outline-none focus:ring-1 focus:ring-primary" placeholder="Nome do cartão">
+                        <input type="number" id="novoCartaoLimite" step="0.01" class="border border-gray-300 rounded-lg px-3 py-2 focus:outline-none focus:ring-1 focus:ring-primary" placeholder="Limite Total R$">
+                        <input type="number" id="novoCartaoGasto" step="0.01" class="border border-gray-300 rounded-lg px-3 py-2 focus:outline-none focus:ring-1 focus:ring-primary" placeholder="Valor gasto R$">
+                        <button onclick="salvarNovoCartao()" class="bg-primary text-white rounded-lg px-3 py-2 hover:bg-primary/90 transition">
+                            Salvar
+                        </button>
+                    </div>
+                </div>
+
+                <div id="listaCartoes" class="space-y-3"></div>
+            </div>
+        </section>
+
+        <!-- ========================================== -->
+        <!-- CALENDÁRIO -->
+        <!-- ========================================== -->
+        <section id="aba-calendario" class="aba hidden">
+            <div class="bg-white rounded-xl shadow-sm p-4 mb-4">
+                <h2 class="text-lg font-semibold mb-4 text-gray-700 flex items-center gap-2">
+                    <i class="fa fa-calendar text-primary"></i> Calendário de Vencimentos
+                </h2>
+                <div id="listaVencimentos" class="space-y-3"></div>
+            </div>
+        </section>
+
+        <!-- ========================================== -->
+        <!-- METAS -->
+        <!-- ========================================== -->
+        <section id="aba-metas" class="aba hidden">
+            <div class="bg-white rounded-xl shadow-sm p-4 mb-4">
+                <h2 class="text-lg font-semibold mb-4 text-gray-700 flex items-center gap-2">
+                    <i class="fa fa-bullseye text-primary"></i> Minhas Metas
+                </div>
+
+                <div class="p-4 border rounded-lg mb-4 bg-gray-50">
+                    <div class="flex justify-between items-center mb-2">
+                        <h3 class="font-bold text-lg">🏠 Comprar Casa</h3>
+                        <span class="font-bold text-primary" id="valorMetaCasa">0%</span>
+                    </div>
+                    <p class="text-sm text-gray-600 mb-2">Objetivo: R$ 35.000,00 | Guardado: <span id="guardadoCasa">R$ 0,00</span></p>
+                    <div class="w-full bg-gray-200 rounded-full h-3">
+                        <div id="barraMetaCasa" class="bg-primary h-3 rounded-full transition-all" style="width: 0%"></div>
+                    </div>
+                </div>
+
+                <div class="p-4 border rounded-lg mb-4 bg-gray-50">
+                    <div class="flex justify-between items-center mb-2">
+                        <h3 class="font-bold text-lg">🚗 Comprar Carro</h3>
+                        <span class="font-bold text-primary" id="valorMetaCarro">0%</span>
+                    </div>
+                    <p class="text-sm text-gray-600 mb-2">Objetivo: R$ 20.000,00 | Guardado: <span id="guardadoCarro">R$ 0,00</span></p>
+                    <div class="w-full bg-gray-200 rounded-full h-3">
+                        <div id="barraMetaCarro" class="bg-primary h-3 rounded-full transition-all" style="width: 0%"></div>
+                    </div>
+                </div>
+
+                <div class="p-4 border rounded-lg mb-4 bg-gray-50">
+                    <div class="flex justify-between items-center mb-2">
+                        <h3 class="font-bold text-lg">✈️ Viagem dos Sonhos</h3>
+                        <span class="font-bold text-primary" id="valorMetaViagem">0%</span>
+                    </div>
+                    <p class="text-sm text-gray-600 mb-2">Objetivo: R$ 3.000,00 | Guardado: <span id="guardadoViagem">R$ 0,00</span></p>
+                    <div class="w-full bg-gray-200 rounded-full h-3">
+                        <div id="barraMetaViagem" class="bg-primary h-3 rounded-full transition-all" style="width: 0%"></div>
+                    </div>
+                </div>
+
+                <div class="mt-6 p-4 border border-dashed rounded-lg">
+                    <h3 class="font-medium mb-3">Adicionar Nova Meta</h3>
+                    <div class="grid grid-cols-3 gap-2">
+                        <input type="text" id="novaMetaNome" class="border border-gray-300 rounded-lg px-3 py-2" placeholder="Nome">
+                        <input type="number" id="novaMetaValor" step="0.01" class="border border-gray-300 rounded-lg px-3 py-2" placeholder="Valor Total R$">
+                        <button onclick="adicionarNovaMeta()" class="bg-primary text-white rounded-lg px-3 py-2">Salvar</button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ========================================== -->
+        <!-- RELATÓRIOS -->
+        <!-- ========================================== -->
+        <section id="aba-relatorios" class="aba hidden">
+            <div class="bg-white rounded-xl shadow-sm p-4 mb-4">
+                <h2 class="text-lg font-semibold mb-4 text-gray-700 flex items-center gap-2">
+                    <i class="fa fa-bar-chart text-primary"></i> Relatórios Financeiros
+                </h2>
+
+                <div class="grid grid-cols-2 gap-4 mb-6">
+                    <div class="p-3 bg-primary/10 rounded-lg text-center">
+                        <p class="text-sm">Total Entradas</p>
+                        <p class="text-xl font-bold text-primary" id="relEntradas">R$ 0,00</p>
+                    </div>
+                    <div class="p-3 bg-danger/10 rounded-lg text-center">
+                        <p class="text-sm">Total Saídas</p>
+                        <p class="text-xl font-bold text-danger" id="relSaidas">R$ 0,00</p>
+                    </div>
+                </div>
+
+                <div class="mb-6">
+                    <h3 class="font-medium mb-3">📊 Gastos por Categoria</h3>
+                    <div class="space-y-2" id="categoriasGastos">
+                        <div class="flex justify-between items-center p-2 bg-gray-50 rounded">
+                            <span>Moradia</span>
+                            <span id="catMoradia">R$ 0,00</span>
+                        </div>
+                        <div class="flex justify-between items-center p-2 bg-gray-50 rounded">
+                            <span>Educação</span>
+                            <span id="catEducacao">R$ 0,00</span>
+                        </div>
+                        <div class="flex justify-between items-center p-2 bg-gray-50 rounded">
+                            <span>Contas Básicas</span>
+                            <span id="catBasicas">R$ 0,00</span>
+                        </div>
+                        <div class="flex justify-between items-center p-2 bg-gray-50 rounded">
+                            <span>Cartões</span>
+                            <span id="catCartoes">R$ 0,00</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="p-4 bg-success/5 rounded-lg border border-success/20">
+                    <h3 class="font-medium text-success mb-2">💰 Economia do Mês</h3>
+                    <p>Você economizou: <strong id="relEconomia">R$ 0,00</strong></p>
+                    <p class="text-sm text-gray-600" id="textoEconomia"></p>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <script>
+        let contasAdicionadas = JSON.parse(localStorage.getItem('contasAdicionadas')) || [];
+        let cartoes = JSON.parse(localStorage.getItem('cartoes')) || [];
+        let reservaValor = Number(localStorage.getItem('reservaValor')) || 0;
+        let metas = JSON.parse(localStorage.getItem('metas')) || [
+            {id:1, nome:"Comprar Casa", valorTotal:35000, valorGuardado:0},
+            {id:2, nome:"Comprar Carro", valorTotal:20000, valorGuardado:0},
+            {id:3, nome:"Viagem dos Sonhos", valorTotal:3000, valorGuardado:0}
+        ];
+
+        function abaAtiva(idAba) {
+            document.querySelectorAll('.aba').forEach(aba => aba.classList.add('hidden'));
+            document.getElementById('aba-' + idAba).classList.remove('hidden');
+            
+            document.querySelectorAll('.aba-btn').forEach(btn => {
+                btn.classList.remove('bg-primary/10', 'text-primary');
+                btn.classList.add('bg-gray-100', 'text-gray-600');
+            });
+            document.getElementById('btn-' + idAba).classList.remove('bg-gray-100', 'text-gray-600');
+            document.getElementById('btn-' + idAba).classList.add('bg-primary/10', 'text-primary');
+
+            if(idAba === 'calendario') carregarCalendario();
+            if(idAba === 'metas') atualizarMetas();
+            if(idAba === 'relatorios') gerarRelatorios();
+        }
+
+        function formatarDinheiro(valor) {
+            return Number(valor || 0).toLocaleString('pt-BR', {style: 'currency', currency: 'BRL'});
+        }
+
+        function adicionarNaReserva() {
+            const valorSobrado = Number(document.getElementById('valorSobrou').dataset.valor || 0);
+            if(valorSobrado <= 0) {
+                alert("❌ Não há valor sobrando para adicionar!");
+                return;
+            }
+            
+            reservaValor += valorSobrado;
+            localStorage.setItem('reservaValor', reservaValor);
+            
+            let totalMetas = metas.reduce((soma, meta) => soma + meta.valorTotal, 0);
+            metas.forEach(meta => {
+                const porcentagem = meta.valorTotal / totalMetas;
+                meta.valorGuardado += valorSobrado * porcentagem;
+            });
+            localStorage.setItem('metas', JSON.stringify(metas));
+
+            calcularTudo();
+            alert("✅ Valor adicionado na Reserva!");
+        }
+
+        function salvarNovaConta() {
+            const nome = document.getElementById('novaContaNome').value.trim();
+            const valor = Number(document.getElementById('novaContaValor').value);
+            const venc = document.getElementById('novaContaVenc').value;
+
+            if(!nome || !valor || !venc) return alert("Preencha tudo!");
+
+            contasAdicionadas.push({id: Date.now(), nome, valor, vencimento: venc, status: 'pendente'});
+            localStorage.setItem('contasAdicionadas', JSON.stringify(contasAdicionadas));
+            
+            document.getElementById('novaContaNome').value = '';
+            document.getElementById('novaContaValor').value = '';
+            document.getElementById('novaContaVenc').value = '';
+            
+            calcularTudo();
+        }
+
+        function pagarConta(id) {
+            contasAdicionadas = contasAdicionadas.map(c => c.id === id ? {...c, status:'pago'} : c);
+            localStorage.setItem('contasAdicionadas', JSON.stringify(contasAdicionadas));
+            calcularTudo();
+        }
+
+        function excluirConta(id) {
+            contasAdicionadas = contasAdicionadas.filter(c => c.id !== id);
+            localStorage.setItem('contasAdicionadas', JSON.stringify(contasAdicionadas));
+            calcularTudo();
+        }
+
+        function renderizarContasAdicionadas() {
+            const el = document.getElementById('listaContasAdicionadas');
+            el.innerHTML = '';
+            if(contasAdicionadas.length === 0) {el.innerHTML = '<p class="text-gray-500 text-sm">Nenhuma conta</p>'; return;}
+            
+            contasAdicionadas.forEach(c => {
+                el.innerHTML += `
+                <div class="p-2 bg-gray-50 rounded flex justify-between items-center">
+                    <div>
+                        <p class="font-medium">${c.nome}</p>
+                        <p class="text-xs">${formatarDinheiro(c.valor)} | ${new Date(c.vencimento+'T00:00').toLocaleDateString()}</p>
+                        <span class="text-xs ${c.status==='pago'?'text-green-600':'text-red-600'}">${c.status==='pago'?'✅ Pago':'⏳ Pendente'}</span>
+                    </div>
+                    <div class="flex gap-1">
+                        ${c.status==='pendente'?`<button onclick="pagarConta(${c.id})" class="bg-green-600 text-white px-2 py-1 text-xs rounded">Pagar</button>`:''}
+                        <button onclick="excluirConta(${c.id})" class="bg-red-500 text-white px-2 py-1 text-xs rounded">X</button>
+                    </div>
+                </div>`;
+            });
+        }
+
+        function salvarNovoCartao() {
+            const nome = document.getElementById('novoCartaoNome').value.trim();
+            const limite = Number(document.getElementById('novoCartaoLimite').value);
+            const gasto = Number(document.getElementById('novoCartaoGasto').value) || 0;
+            if(!nome || !limite) return;
+
+            cartoes.push({id:Date.now(), nome, limite, gasto});
+            localStorage.setItem('cartoes', JSON.stringify(cartoes));
+            
+            document.getElementById('novoCartaoNome').value = '';
+            document.getElementById('novoCartaoNome').value = '';
+            document.getElementById('novoCartaoLimite').value = '';
+            document.getElementById('novoCartaoGasto').value = '';
+            
+            calcularTudo();
+        }
+
+        function adicionarGastoCartao(id) {
+            const val = Number(prompt("Valor do gasto:"));
+            if(!val) return;
+            cartoes = cartoes.map(c => c.id===id ? {...c, gasto: c.gasto+val} : c);
+            localStorage.setItem('cartoes', JSON.stringify(cartoes));
+            calcularTudo();
+        }
+
+        function zerarGastoCartao(id) {
+            cartoes = cartoes.map(c => c.id===id ? {...c, gasto:0} : c);
+            localStorage.setItem('cartoes', JSON.stringify(cartoes));
+            calcularTudo();
+        }
+
+        function excluirCartao(id) {
+            cartoes = cartoes.filter(c => c.id!==id);
+            localStorage.setItem('cartoes', JSON.stringify(cartoes));
+            calcularTudo();
+        }
+
+        function renderizarCartoes() {
+            const el = document.getElementById('listaCartoes');
+            el.innerHTML = '';
+            if(cartoes.length === 0) {el.innerHTML = '<p class="text-gray-500 text-center py-4">Nenhum cartão cadastrado.</p>'; return;}
+            
+            cartoes.forEach(c => {
+                const disp = c.limite - c.gasto;
+                el.innerHTML += `
+                <div class="p-3 bg-gray-50 rounded-lg border">
+                    <div class="flex justify-between">
+                        <h4 class="font-bold">${c.nome}</h4>
+                        <button onclick="excluirCartao(${c.id})" class="text-red-500 text-xs">Excluir</button>
+                    </div>
+                    <p>Limite: ${formatarDinheiro(c.limite)}</p>
+                    <p class="text-red-600">Gasto: ${formatarDinheiro(c.gasto)}</p>
+                    <p class="text-green-600">Disponível: ${formatarDinheiro(disp)}</p>
+                    <div class="mt-2 flex gap-2">
+                        <button onclick="adicionarGastoCartao(${c.id})" class="bg-red-500 text-white px-2 py-1 text-xs rounded">+ Gasto</button>
+                        <button onclick="zerarGastoCartao(${c.id})" class="bg-green-600 text-white px-2 py-1 text-xs rounded">Zerar</button>
+                    </div>
+                </div>`;
+            });
+        }
+
+        function carregarCalendario() {
+            const el = document.getElementById('listaVencimentos');
+            let lista = [];
+
+            const contasFixas = [
+                {nome:"🎓 Faculdade", valor:Number(document.getElementById('valorFaculdade').value), venc:document.getElementById('vencFaculdade').value, status:document.getElementById('statusFaculdade').value},
+                {nome:"🏠 Aluguel", valor:Number(document.getElementById('valorAluguel').value), venc:document.getElementById('vencAluguel').value, status:document.getElementById('statusAluguel').value},
+                {nome:"⚡ Energia", valor:Number(document.getElementById('valorEnergia').value), venc:document.getElementById('vencEnergia').value, status:document.getElementById('statusEnergia').value},
+                {nome:"📶 Internet", valor:Number(document.getElementById('valorInternet').value), venc:document.getElementById('vencInternet').value, status:document.getElementById('statusInternet').value},
+                {nome:"📱 Telefone", valor:Number(document.getElementById('valorTelefone').value), venc:document.getElementById('vencTelefone').value, status:document.getElementById('statusTelefone').value},
+                {nome:"💧 Água", valor:Number(document.getElementById('valorAgua').value), venc:document.getElementById('vencAgua').value, status:document.getElementById('statusAgua').value}
+            ];
+
+            contasFixas.forEach(c => {if(c.valor > 0 && c.venc) lista.push(c);});
+            contasAdicionadas.forEach(c => lista.push({nome:c.nome, valor:c.valor, venc:c.vencimento, status:c.status}));
+
+            lista.sort((a,b) => new Date(a.venc) - new Date(b.venc));
+
+            el.innerHTML = '';
+            if(lista.length === 0) {el.innerHTML = '<p class="text-gray-500 text-center py-4">Nenhuma conta cadastrada.</p>'; return;}
+
+            lista.forEach(c => {
+                const hoje = new Date();
+                const venc = new Date(c.venc + 'T00:00:00');
+                let cor = 'text-yellow-600';
+                let icone = '⏳';
+                
+                if(c.status === 'pago') {cor = 'text-green-600'; icone = '✅';}
+                else if(venc < hoje) {cor = 'text-red-600'; icone = '🔴';}
+                else if((venc - hoje)/(1000*60*60*24) <= 7) {cor = 'text-orange-500'; icone = '⚠️';}
+
+                el.innerHTML += `
+                <div class="p-3 border rounded-lg flex justify-between items-center ${cor}/10">
+                    <div>
+                        <p class="font-medium">${icone} ${c.nome}</p>
+                        <p class="text-sm">Vencimento: ${venc.toLocaleDateString()} | Valor: ${formatarDinheiro(c.valor)}</p>
+                    </div>
+                    <span class="font-medium ${cor}">${c.status.toUpperCase()}</span>
+                </div>`;
+            });
+        }
+
+        function atualizarMetas() {
+            const percCasa = Math.min(100, metas[0].valorTotal > 0 ? Math.round((metas[0].valorGuardado / metas[0].valorTotal)*100) : 0);
+            document.getElementById('valorMetaCasa').innerText = percCasa + '%';
+            document.getElementById('guardadoCasa').innerText = formatarDinheiro(metas[0].valorGuardado);
+            document.getElementById('barraMetaCasa').style.width = percCasa + '%';
+            document.getElementById('metaCasaTexto').innerText = percCasa + '%';
+            document.getElementById('barraCasa').style.width = percCasa + '%';
+
+            const percCarro = Math.min(100, metas[1].valorTotal > 0 ? Math.round((metas[1].valorGuardado / metas[1].valorTotal)*100) : 0);
+            document.getElementById('valorMetaCarro').innerText = percCarro + '%';
+            document.getElementById('guardadoCarro').innerText = formatarDinheiro(metas[1].valorGuardado);
+            document.getElementById('barraMetaCarro').style.width = percCarro + '%';
+
+            const percViagem = Math.min(100, metas[2].valorTotal > 0 ? Math.round((metas[2].valorGuardado / metas[2].valorTotal)*100) : 0);
+            document.getElementById('valorMetaViagem').innerText = percViagem + '%';
+            document.getElementById('guardadoViagem').innerText = formatarDinheiro(metas[2].valorGuardado);
+            document.getElementById('barraMetaViagem').style.width = percViagem + '%';
+
+            const salarioBase = Number(document.getElementById('salario').value) || 0;
+            if(salarioBase > 0) {
+                const metaReserva = salarioBase * 3;
+                const percReserva = Math.min(100, Math.round((reservaValor / metaReserva)*100));
+                document.getElementById('metaReservaTexto').innerText = percReserva + '%';
+                document.getElementById('barraReserva').style.width = percReserva + '%';
+            }
+        }
+
+        function adicionarNovaMeta() {
+            const nome = document.getElementById('novaMetaNome').value.trim();
+            const valor = Number(document.getElementById('novaMetaValor').value);
+            if(!nome || !valor) return;
+            
+            metas.push({id:Date.now(), nome, valorTotal:valor, valorGuardado:0});
+            localStorage.setItem('metas', JSON.stringify(metas));
+            
+            document.getElementById('novaMetaNome').value = '';
+            document.getElementById('novaMetaValor').value = '';
+            atualizarMetas();
+        }
+
+        function gerarRelatorios() {
+            const totalEntradas = calcularEntradas();
+            const totalSaidas = calcularSaidas();
+            const economia = totalEntradas - totalSaidas;
+
+            document.getElementById('relEntradas').innerText = formatarDinheiro(totalEntradas);
+            document.getElementById('relSaidas').innerText = formatarDinheiro(totalSaidas);
+            document.getElementById('relEconomia').innerText = formatarDinheiro(economia);
+
+            document.getElementById('catMoradia').innerText = formatarDinheiro(calcularMoradia());
+            document.getElementById('catEducacao').innerText = formatarDinheiro(calcularEducacao());
+            document.getElementById('catBasicas').innerText = formatarDinheiro(calcularBasicas());
+            document.getElementById('catCartoes').innerText = formatarDinheiro(calcularCartoes());
+
+            document.getElementById('textoEconomia').innerText = economia >= 0 ? "Você está economizando bem 👍" : "Você está gastando mais do que recebe ⚠️";
+        }
+
+        function calcularTudo() {
+            const entradas = calcularEntradas();
+            const saidas = calcularSaidas();
+            const saldo = entradas - saidas;
+            const sobra = saldo;
+
+            document.getElementById('saldoAtual').innerText = formatarDinheiro(saldo);
+            document.getElementById('totalEntradas').innerText = formatarDinheiro(entradas);
+            document.getElementById('totalSaidas').innerText = formatarDinheiro(saidas);
+            document.getElementById('valorSobrou').innerText = formatarDinheiro(sobra);
+            document.getElementById('valorSobrou').dataset.valor = sobra;
+
+            document.getElementById('valorReserva').innerText = formatarDinheiro(reservaValor);
+            document.getElementById('evolucaoReserva').innerText = "+ " + formatarDinheiro(reservaValor) + " acumulado";
+
+            const alertas = document.getElementById('alertas');
+            alertas.innerHTML = '';
+            if (saldo < 0) {
+                alertas.innerHTML += `<div class="p-2 bg-red-100 text-red-600 rounded">⚠️ Você está no negativo!</div>`;
+            } else if (saldo > 0) {
+                alertas.innerHTML += `<div class="p-2 bg-green-100 text-green-600 rounded">✅ Você tem saldo positivo!</div>`;
+            }
+
+            const metaEconomia = 1000;
+            const percEconomia = Math.min(100, Math.round((sobra / metaEconomia) * 100));
+            document.getElementById('metaEconomiaTexto').innerText = percEconomia + '%';
+            document.getElementById('barraEconomia').style.width = percEconomia + '%';
+
+            renderizarContasAdicionadas();
+            renderizarCartoes();
+            atualizarMetas();
+        }
+
+        function calcularEntradas() {
+            const campos = [
+                'salario', 'adiantamento', 'cesta',
+                'transporte', 'rendaExtra', 'adicionaisNoturnos', 'outrosGanhos'
+            ];
+
+            let total = 0;
+            campos.forEach(id => {
+                const valor = Number(document.getElementById(id).value) || 0;
+                const statusEl = document.getElementById('status' + id.charAt(0).toUpperCase() + id.slice(1));
+                if (statusEl && statusEl.value === 'recebido') total += valor;
+            });
+
+            document.getElementById('totalRecebido').innerText = formatarDinheiro(total);
+            return total;
+        }
+
+        function calcularSaidas() {
+            let total = 0;
+            const contasFixas = ['Faculdade','Aluguel','Energia','Internet','Telefone','Agua'];
+
+            contasFixas.forEach(c => {
+                const valor = Number(document.getElementById('valor' + c).value) || 0;
+                const status = document.getElementById('status' + c).value;
+                if (status === 'pago') total += valor;
+            });
+
+            contasAdicionadas.forEach(c => {
+                if (c.status === 'pago') total += c.valor;
+            });
+
+            cartoes.forEach(c => total += c.gasto);
+            return total;
+        }
+
+        function calcularMoradia() {
+            return (Number(document.getElementById('valorAluguel').value) || 0) + calcularCartoes();
+        }
+
+        function calcularEducacao() {
+            return Number(document.getElementById('valorFaculdade').value) || 0;
+        }
+
+        function calcularBasicas() {
+            return (
+                (Number(document.getElementById('valorEnergia').value) || 0) +
+                (Number(document.getElementById('valorInternet').value) || 0) +
+                (Number(document.getElementById('valorTelefone').value) || 0) +
+                (Number(document.getElementById('valorAgua').value) || 0)
+            );
+        }
+
+        function calcularCartoes() {
+            return cartoes.reduce((s, c) => s + c.gasto, 0);
+        }
+
+        window.addEventListener('load', () => {
+            calcularTudo();
+            renderizarContasAdicionadas();
+            renderizarCartoes();
+            atualizarMetas();
+        });
+    </script>
+</body>
+</html>
